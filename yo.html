@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorpresa para Ti</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f5c8b5; /* Fondo pastel suave */
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        .contenedor {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Sobre Postal Pastel */
+        .sobre {
+            position: relative;
+            width: 250px;
+            height: 180px;
+            background-color: #fceecb; /* Crema pastel */
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 25px rgba(221, 160, 160, 0.3);
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            z-index: 2;
+        }
+
+        .sobre::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 125px solid transparent;
+            border-right: 125px solid transparent;
+            border-bottom: 90px solid #f6dfaf; /* Crema medio */
+            z-index: 3;
+        }
+
+        .sobre::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 125px solid #ebd09b; /* Sombra melocotón pastel */
+            border-right: 125px solid #ebd09b;
+            border-bottom: 90px solid transparent;
+            z-index: 3;
+        }
+
+        /* Solapa del sobre pastel */
+        .solapa {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 125px solid transparent;
+            border-right: 125px solid transparent;
+            border-top: 90px solid #dfc38c; /* Tapa pastel */
+            transform-origin: top;
+            transition: transform 0.4s ease;
+            z-index: 4;
+        }
+
+        /* Elementos que saltan (Al frente de todo) */
+        .sorpresa {
+            position: absolute;
+            font-size: 55px;
+            opacity: 0;
+            transform: scale(0) translateY(0);
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        /* Corazones con alas (Al frente de todo) */
+        .corazon-volador {
+            position: absolute;
+            font-size: 35px;
+            z-index: 99;
+            pointer-events: none;
+            animation: volarYDesaparecer 2s forwards ease-out;
+        }
+
+        /* Texto Final */
+        .texto {
+            margin-top: 40px;
+            font-size: 32px;
+            font-weight: bold;
+            color: #f76f2a; /* Marrón suave pastel */
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.5s ease;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+            z-index: 10;
+            text-align: center;
+        }
+
+        /* Clases de Animación */
+        .sobre.abierto .solapa {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        @keyframes saltarHamburguesa {
+            0% { opacity: 0; transform: scale(0) translateY(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.4) translateY(-160px) rotate(15deg); }
+            100% { opacity: 1; transform: scale(1) translateY(-110px) rotate(0deg); }
+        }
+
+        @keyframes saltarBeso {
+            0% { opacity: 0; transform: scale(0) translateY(-110px) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.6) translateY(-240px) rotate(-15deg); }
+            100% { opacity: 1; transform: scale(1.2) translateY(-190px) rotate(0deg); }
+        }
+
+        @keyframes volarYDesaparecer {
+            0% {
+                opacity: 0;
+                transform: translate(0, 0) scale(0.5);
+            }
+            15% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--x), var(--y)) scale(1.4) rotate(var(--r));
+            }
+        }
+
+        .animar-hamburguesa {
+            animation: saltarHamburguesa 0.6s forwards ease-out;
+        }
+
+        .animar-beso {
+            animation: saltarBeso 0.6s forwards ease-out;
+        }
+
+        .mostrar-texto {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor" id="contenedor">
+        <!-- Elementos ocultos que saltarán -->
+        <div id="hamburguesa" class="sorpresa">🍔</div>
+        <div id="beso" class="sorpresa">😘</div>
+
+        <!-- Sobre -->
+        <div id="sobre" class="sobre" onclick="abrirSorpresa()">
+            <div class="solapa"></div>
+        </div>
+
+        <!-- Frase -->
+        <div id="frase" class="texto">Te quiero mucho
+            <br>Att tu albino favorito 
+        </div>
+    </div>
+
+    <script>
+        let yaAbierto = false;
+
+        function crearCorazones() {
+            const contenedor = document.getElementById('contenedor');
+            const cantidadCorazones = 14; 
+
+            for (let i = 0; i < cantidadCorazones; i++) {
+                const corazon = document.createElement('div');
+                corazon.classList.add('corazon-volador');
+                corazon.innerText = '🪶❤️🪶'; 
+
+                const angulo = Math.random() * Math.PI * 2; 
+                const distancia = 220 + Math.random() * 220; 
+                
+                const x = Math.cos(angulo) * distancia + 'px';
+                const y = Math.sin(angulo) * distancia - 120 + 'px'; 
+                const r = (Math.random() * 80 - 40) + 'deg'; 
+
+                corazon.style.setProperty('--x', x);
+                corazon.style.setProperty('--y', y);
+                corazon.style.setProperty('--r', r);
+
+                corazon.style.left = '70px';
+                corazon.style.top = '40px';
+
+                corazon.style.animationDelay = (Math.random() * 0.2) + 's';
+
+                contenedor.appendChild(corazon);
+
+                setTimeout(() => {
+                    corazon.remove();
+                }, 2200);
+            }
+        }
+
+        function abrirSorpresa() {
+            if (yaAbierto) return; 
+            yaAbierto = true;
+
+            const sobre = document.getElementById('sobre');
+            const hamburguesa = document.getElementById('hamburguesa');
+            const beso = document.getElementById('beso');
+            const frase = document.getElementById('frase');
+
+            sobre.classList.add('abierto');
+
+            setTimeout(() => {
+                crearCorazones();
+            }, 150);
+
+            setTimeout(() => {
+                hamburguesa.classList.add('animar-hamburguesa');
+            }, 400);
+
+            setTimeout(() => {
+                beso.classList.add('animar-beso');
+            }, 1000);
+
+            setTimeout(() => {
+                frase.classList.add('mostrar-texto');
+            }, 1600);
+        }
+    </script>
+
+</body>
+</html>
